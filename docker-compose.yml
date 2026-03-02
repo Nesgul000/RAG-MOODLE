@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  # Service Ollama
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama-server
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+    # Pour GPU (optionnel, si ton ami a une carte NVIDIA)
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+  # Service de l'application RAG
+  rag-app:
+    build: .
+    container_name: rag-courses
+    depends_on:
+      - ollama
+    environment:
+      - OLLAMA_URL=http://ollama:11434/api/generate
+    volumes:
+      - ./chroma_db:/app/chroma_db
+      - ./moodle_courses.txt:/app/moodle_courses.txt
+    stdin_open: true  # Pour l'interactivité
+    tty: true
+    restart: unless-stopped
+
+volumes:
+  ollama_data:

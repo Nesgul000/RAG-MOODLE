@@ -1,0 +1,581 @@
+# Système RAG - Questions sur cours Moodle
+
+## Description
+Système de questions/réponses utilisant RAG (Retrieval-Augmented Generation) pour interroger tes cours Moodle avec DeepSeek-R1 via Ollama.
+
+## Prérequis
+
+### 1. Python 3.10+
+Vérifie : `python --version`
+
+### 2. Ollama installé
+- Télécharge : https://ollama.com/download
+- Installe le modèle : `ollama pull deepseek-r1:latest`
+
+## Installation
+
+### 1. Cloner/télécharger le projet
+
+### 2. Créer l'environnement virtuel
+```bash
+python -m venv venv
+```
+
+### 3. Activer l'environnement
+Windows PowerShell :
+```bash
+venv\Scripts\Activate.ps1
+```
+
+Windows CMD :
+```bash
+venv\Scripts\activate.bat
+```
+
+### 4. Installer les dépendances
+```bash
+pip install -r requirements.txt
+```
+
+## Configuration
+
+### Modifier `scrape.py`
+Ligne 6-7, ajoute tes identifiants Moodle :
+```python
+USERNAME = "ton_username"
+PASSWORD = "ton_password"
+```
+
+Ligne 5, l'URL de ton Moodle :
+```python
+MOODLE_BASE_URL = "http://www.ericm.fr/elearning"
+```
+
+Ligne 10+, ajoute les URLs de tes cours :
+```python
+COURSE_URLS = [
+    "http://...",
+    # ...
+]
+```
+
+## Utilisation
+
+### Étape 1 : Scraper les cours Moodle
+```bash
+python scrape.py
+```
+Crée : `moodle_courses.txt`
+
+### Étape 2 : Construire la base vectorielle
+```bash
+python build_course_db.py
+```
+Crée : dossier `chroma_db/`
+
+### Étape 3 : Démarrer Ollama (dans un terminal séparé)
+```bash
+ollama serve
+```
+
+### Étape 4 : Poser des questions
+```bash
+python ask_courses.py
+```
+
+## Structure du projet
+```
+projet/
+├── venv/
+├── requirements.txt
+├── README.md
+├── scrape.py                  # Scraper Moodle
+├── build_course_db.py         # Construction base vectorielle
+├── ask_courses.py             # Questions/réponses
+├── moodle_courses.txt         # (généré)
+└── chroma_db/                 # (généré)
+```
+
+## Sécurité
+**NE PARTAGE JAMAIS** :
+- Tes identifiants dans `scrape.py`
+- Les fichiers `moodle_courses.txt` (contenu de tes cours)
+- Le dossier `chroma_db/` (contenu de tes cours)
+
+## Problèmes courants
+
+**Erreur "ollama not found"** :
+→ Ollama n'est pas installé ou pas dans le PATH
+
+**Erreur "Connection refused" (Ollama)** :
+→ Lance `ollama serve` dans un terminal séparé
+
+**Erreur "404" lors du scraping** :
+→ Vérifie l'URL de base du Moodle
+```
+
+---
+
+### Étape 3 : Créer un `.gitignore`
+
+**Crée un fichier `.gitignore`** pour éviter de partager des données sensibles :
+```
+# Environnement virtuel
+venv/
+env/
+
+# Données sensibles
+moodle_courses.txt
+chroma_db/
+
+# Configuration locale
+credentials.json
+token.json
+documents_content.txt
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Debug
+debug_*.html
+page_login.html
+
+## Installation avec Docker (recommandée)
+
+### Prérequis
+- Docker Desktop installé : https://docker.com
+
+### Installation automatique
+
+**Windows :**
+```bash
+setup.bat
+```
+
+**Linux/Mac :**
+```bash
+./setup.sh
+```
+
+### Utilisation
+
+**1. Configurer les identifiants**
+Édite `scrape.py` avec tes identifiants Moodle.
+
+**2. Scraper les cours**
+```bash
+docker-compose run --rm rag-app python scrape.py
+```
+
+**3. Construire la base vectorielle**
+```bash
+docker-compose run --rm rag-app python build_course_db.py
+```
+
+**4. Poser des questions**
+```bash
+docker-compose run --rm rag-app python ask_courses.py
+```
+
+### Commandes utiles
+
+**Arrêter tous les services :**
+```bash
+docker-compose down
+```
+
+**Voir les logs :**
+```bash
+docker-compose logs -f
+```
+
+**Reconstruire après modifications :**
+```bash
+docker-compose build --no-cache
+```
+
+
+## 🚀 Prérequis
+
+### Pour Docker (recommandé)
+
+- **Docker Desktop** : [Télécharger ici](https://www.docker.com/products/docker-desktop)
+  - Windows 10/11 avec WSL 2
+  - macOS 10.15+
+  - Linux (kernel 3.10+)
+- **~10 GB d'espace disque** (pour Docker + modèle DeepSeek-R1)
+
+### Pour installation manuelle
+
+- **Python 3.11+** : [Télécharger ici](https://www.python.org/downloads/)
+- **Ollama** : [Télécharger ici](https://ollama.com/download)
+- **Git** (optionnel)
+
+---
+
+## ⚡ Installation rapide (Docker)
+
+### Windows
+```bash
+# Cloner le repository
+git clone https://github.com/VOTRE-USERNAME/rag-moodle-courses.git
+cd rag-moodle-courses
+
+# Lancer le setup automatique
+setup.bat
+```
+
+### macOS / Linux
+```bash
+# Cloner le repository
+git clone https://github.com/VOTRE-USERNAME/rag-moodle-courses.git
+cd rag-moodle-courses
+
+# Rendre le script exécutable
+chmod +x setup.sh
+
+# Lancer le setup
+./setup.sh
+```
+
+**Le script va :**
+1. Vérifier que Docker est installé
+2. Construire les images Docker
+3. Démarrer Ollama
+4. Télécharger DeepSeek-R1 (~5-10 min)
+
+---
+
+## 🛠️ Installation manuelle
+
+### 1. Cloner le repository
+```bash
+git clone https://github.com/VOTRE-USERNAME/rag-moodle-courses.git
+cd rag-moodle-courses
+```
+
+### 2. Créer l'environnement virtuel
+```bash
+python -m venv venv
+```
+
+### 3. Activer l'environnement
+
+**Windows PowerShell :**
+```bash
+venv\Scripts\Activate.ps1
+```
+
+**Windows CMD :**
+```bash
+venv\Scripts\activate.bat
+```
+
+**macOS / Linux :**
+```bash
+source venv/bin/activate
+```
+
+### 4. Installer les dépendances
+```bash
+pip install -r requirements.txt
+```
+
+### 5. Installer et démarrer Ollama
+```bash
+# Télécharger depuis https://ollama.com/download
+
+# Démarrer le serveur (dans un terminal séparé)
+ollama serve
+
+# Télécharger le modèle DeepSeek-R1
+ollama pull deepseek-r1:latest
+```
+
+---
+
+## ⚙️ Configuration
+
+### 1. Configurer vos identifiants Moodle
+
+Éditez le fichier `scrape.py` :
+```python
+# Ligne 6-8 : Remplacez par vos informations
+USERNAME = "votre_username_moodle"
+PASSWORD = "votre_password_moodle"
+MOODLE_BASE_URL = "https://votre-moodle.univ.fr"
+
+# Ligne 11+ : Ajoutez les URLs de vos cours
+COURSE_URLS = [
+    "https://votre-moodle.univ.fr/mod/page/view.php?id=123",
+    "https://votre-moodle.univ.fr/mod/lesson/view.php?id=456",
+    # Ajoutez toutes vos pages de cours ici
+]
+```
+
+**💡 Comment obtenir les URLs ?**
+
+1. Connectez-vous à votre Moodle
+2. Ouvrez chaque page de cours
+3. Copiez l'URL complète depuis la barre d'adresse
+4. Collez-la dans la liste `COURSE_URLS`
+
+---
+
+## 📚 Utilisation
+
+### Avec Docker
+```bash
+# 1. Scraper vos cours Moodle
+docker-compose run --rm rag-app python scrape.py
+
+# 2. Construire la base vectorielle
+docker-compose run --rm rag-app python build_course_db.py
+
+# 3. Poser des questions
+docker-compose run --rm rag-app python ask_courses.py
+```
+
+### Sans Docker (installation manuelle)
+```bash
+# Activer l'environnement virtuel (si pas déjà fait)
+source venv/bin/activate  # ou venv\Scripts\Activate.ps1 sur Windows
+
+# 1. Scraper vos cours
+python scrape.py
+
+# 2. Construire la base vectorielle
+python build_course_db.py
+
+# 3. Poser des questions
+python ask_courses.py
+```
+
+---
+
+## 💡 Exemples de questions
+
+Une fois dans l'interface interactive :
+```
+📚 Votre question : Résume-moi le cours sur [sujet]
+
+📚 Votre question : Quels sont les concepts clés du chapitre 3 ?
+
+📚 Votre question : Explique-moi le concept de [terme technique]
+
+📚 Votre question : Donne-moi un exemple d'application de [théorie]
+
+📚 Votre question : Quelles sont les différences entre X et Y ?
+```
+
+**Commandes spéciales :**
+- `sources` : Afficher les sources utilisées pour la dernière réponse
+- `quit` ou `exit` : Quitter le programme
+
+---
+
+## 🏗️ Architecture du projet
+```
+rag-moodle-courses/
+│
+├── 📄 README.md                    # Ce fichier
+├── 📄 requirements.txt             # Dépendances Python
+├── 📄 .gitignore                   # Fichiers à ignorer
+│
+├── 🐋 Dockerfile                   # Configuration Docker
+├── 🐋 docker-compose.yml           # Orchestration Docker
+├── ⚙️ setup.sh                     # Installation auto (Linux/Mac)
+├── ⚙️ setup.bat                    # Installation auto (Windows)
+│
+├── 🐍 scrape.py                    # Scraper Moodle
+├── 🐍 build_course_db.py           # Construction base vectorielle
+├── 🐍 ask_courses.py               # Interface Q&A
+│
+├── 🐍 get_docs_content.py          # (Bonus) Scraper Google Docs
+└── 🐍 rag_ollama.py                # (Bonus) RAG Google Docs
+```
+
+### Fichiers générés (non versionnés)
+```
+├── 📁 venv/                        # Environnement virtuel Python
+├── 📁 chroma_db/                   # Base vectorielle ChromaDB
+├── 📄 moodle_courses.txt           # Contenu scrapé
+├── 📄 credentials.json             # (Google Docs) Identifiants OAuth
+└── 📄 token.json                   # (Google Docs) Token d'accès
+```
+
+---
+
+## 🔧 Fonctionnement technique
+
+### 1. Scraping (`scrape.py`)
+
+- Connexion à Moodle avec `requests.Session()`
+- Authentification avec gestion du `logintoken`
+- Extraction du contenu HTML avec BeautifulSoup
+- Nettoyage et sauvegarde en texte brut
+
+### 2. Construction de la base (`build_course_db.py`)
+
+- Découpage du texte en **chunks** de 500 mots avec chevauchement
+- Génération d'**embeddings** avec `all-MiniLM-L6-v2`
+- Stockage dans **ChromaDB** (base vectorielle locale)
+- Index sémantique pour recherche rapide
+
+### 3. RAG et Q&A (`ask_courses.py`)
+
+- **Retrieval** : Recherche sémantique des 5 chunks les plus pertinents
+- **Augmentation** : Injection du contexte dans le prompt
+- **Generation** : DeepSeek-R1 génère la réponse via Ollama
+- Affichage des sources utilisées
+
+---
+
+## 🎁 Projet bonus : Google Docs RAG
+
+Ce repository contient également un système RAG pour Google Docs.
+
+### Configuration
+
+1. Créer un projet sur [Google Cloud Console](https://console.cloud.google.com/)
+2. Activer l'API Google Docs
+3. Créer des identifiants OAuth 2.0
+4. Télécharger `credentials.json` à la racine du projet
+
+### Utilisation
+```bash
+# 1. Récupérer le contenu de vos Google Docs
+python get_docs_content.py
+
+# 2. Poser des questions
+python rag_ollama.py
+```
+
+**Voir le README détaillé pour Google Docs dans le code source.**
+
+---
+
+## 🐛 Dépannage
+
+### Docker ne démarre pas
+
+**Erreur :** `Cannot connect to the Docker daemon`
+
+**Solution :**
+1. Vérifiez que Docker Desktop est bien lancé
+2. Attendez que l'icône Docker soit verte dans la barre des tâches
+3. Relancez la commande
+
+---
+
+### Erreur "Connection refused" avec Ollama
+
+**Erreur :** `Failed to connect to Ollama`
+
+**Solution Docker :**
+```bash
+# Vérifier qu'Ollama tourne
+docker-compose ps
+
+# Redémarrer Ollama
+docker-compose restart ollama
+
+# Attendre 30 secondes puis réessayer
+```
+
+**Solution manuelle :**
+```bash
+# Dans un terminal séparé, lancer :
+ollama serve
+```
+
+---
+
+### Erreur 404 lors du scraping
+
+**Erreur :** `404 Not Found`
+
+**Solution :**
+1. Vérifiez que `MOODLE_BASE_URL` est correct (avec ou sans `/elearning`, `/moodle`, etc.)
+2. Testez l'URL dans votre navigateur
+3. Vérifiez que vous êtes bien connecté
+
+---
+
+### Le modèle DeepSeek est lent
+
+**C'est normal** sur CPU. DeepSeek-R1 est un gros modèle.
+
+**Solutions :**
+- Patience (30s-2min par réponse sur CPU)
+- Utiliser un GPU NVIDIA (modifier `docker-compose.yml`)
+- Essayer un modèle plus petit : `ollama pull llama3.1:8b`
+
+---
+
+### Packages Python manquants
+
+**Erreur :** `ModuleNotFoundError: No module named 'xxx'`
+
+**Solution :**
+```bash
+pip install -r requirements.txt
+```
+
+Ou réinstallez un package spécifique :
+```bash
+pip install chromadb sentence-transformers
+```
+
+---
+
+## 🤝 Contribuer
+
+Les contributions sont les bienvenues !
+
+1. **Fork** le projet
+2. Créez une branche : `git checkout -b feature/amelioration`
+3. Commitez : `git commit -m 'Ajout fonctionnalité X'`
+4. Push : `git push origin feature/amelioration`
+5. Ouvrez une **Pull Request**
+
+---
+
+## 🛡️ Sécurité
+
+### Données personnelles
+
+- ⚠️ **NE COMMITEZ JAMAIS** vos identifiants Moodle
+- ⚠️ Ajoutez `credentials.json` et `token.json` au `.gitignore`
+- ⚠️ Ne partagez pas `moodle_courses.txt` (contient vos cours)
+
+### Fonctionnement local
+
+- ✅ Tout fonctionne **100% en local**
+- ✅ Aucune donnée n'est envoyée sur internet
+- ✅ DeepSeek-R1 tourne via Ollama (local)
+- ✅ ChromaDB est stocké localement
+
+---
+
+## 📄 License
+
+Ce projet est sous licence **MIT**.
+
+Vous êtes libre de :
+- ✅ Utiliser ce code à des fins personnelles ou commerciales
+- ✅ Modifier et distribuer
+- ✅ Utiliser dans des projets privés
+
+**Attribution appréciée mais non obligatoire.**
+
+---
+
+## 🙏 Remerciements
+
+- **Ollama** : Pour l'infrastructure LLM locale
+- **DeepSeek** : Pour le modèle DeepSeek-R1
+- **ChromaDB** : Pour la base vectorielle
+- **Sentence Transformers** : Pour les embeddings
